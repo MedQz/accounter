@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام محاسبة البطاقات - إدارة الديون</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Tajawal', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #2c3e50;
+            color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+        
+        .card-header i {
+            margin-left: 10px;
+            font-size: 1.5rem;
+        }
+        
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 500;
+        }
+        
+        .amount {
+            font-size: 2rem;
+            font-weight: 700;
+            text-align: center;
+            margin: 10px 0;
+        }
+        
+        .profit {
+            color: #27ae60;
+        }
+        
+        .expense {
+            color: #e74c3c;
+        }
+        
+        .inventory {
+            color: #3498db;
+        }
+        
+        .debt {
+            color: #f39c12;
+        }
+        
+        .credit {
+            color: #9b59b6;
+        }
+        
+        .actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .action-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        select, input, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        
+        textarea {
+            height: 80px;
+            resize: vertical;
+        }
+        
+        .payment-type {
+            display: flex;
+            gap: 15px;
+            margin: 15px 0;
+        }
+        
+        .payment-option {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .payment-option.selected {
+            border-color: #3498db;
+            background-color: #ebf5fb;
+        }
+        
+        .payment-option i {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+        
+        button {
+            width: 100%;
+            padding: 12px;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        
+        button:hover {
+            opacity: 0.9;
+        }
+        
+        .btn-buy {
+            background: #27ae60;
+        }
+        
+        .btn-sell {
+            background: #3498db;
+        }
+        
+        .btn-pay {
+            background: #9b59b6;
+        }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        
+        .tab.active {
+            background: #2c3e50;
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .transactions {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+        
+        .transaction-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: center;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background-color: #f8f9fa;
+            font-weight: 700;
+        }
+        
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .status-pending {
+            color: #e74c3c;
+            font-weight: 500;
+        }
+        
+        .status-paid {
+            color: #27ae60;
+            font-weight: 500;
+        }
+        
+        .action-btn {
+            padding: 6px 12px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        .export-btn {
+            background: #9b59b6;
+            width: auto;
+            padding: 10px 20px;
+        }
+        
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .summary-item {
+            text-align: center;
+            padding: 15px;
+            border-radius: 8px;
+            background: #f8f9fa;
+        }
+        
+        .summary-title {
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+        
+        .summary-value {
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+        
+        @media (max-width: 768px) {
+            .dashboard, .actions {
+                grid-template-columns: 1fr;
+            }
+            
+            th, td {
+                padding: 8px 5px;
+                font-size: 0.9rem;
+            }
+            
+            .payment-type {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>نظام محاسبة البطاقات - إدارة الديون</h1>
+            <p class="subtitle">تطبيق متكامل لمتابعة عمليات الشراء والبيع النقدية والآجلة</p>
+        </header>
+        
+        <div class="dashboard">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-wallet"></i>
+                    <h2 class="card-title">إجمالي الأرباح</h2>
+                </div>
+                <div class="amount profit" id="total-profit">0 ريال</div>
+                <p>صافي الأرباح من جميع العمليات</p>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-money-bill-wave"></i>
+                    <h2 class="card-title">إجمالي المبيعات</h2>
+                </div>
+                <div class="amount" id="total-sales">0 ريال</div>
+                <p>قيمة جميع البطاقات المباعة</p>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-shopping-cart"></i>
+                    <h2 class="card-title">إجمالي المشتريات</h2>
+                </div>
+                <div class="amount expense" id="total-purchases">0 ريال</div>
+                <p>قيمة جميع البطاقات المشتراة</p>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-hand-holding-usd"></i>
+                    <h2 class="card-title">المستحقات علي العملاء</h2>
+                </div>
+                <div class="amount credit" id="total-credits">0 ريال</div>
+                <p>إجمالي المبيعات الآجلة غير المسددة</p>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-file-invoice-dollar"></i>
+                    <h2 class="card-title">الديون على الشركة</h2>
+                </div>
+                <div class="amount debt" id="total-debts">0 ريال</div>
+                <p>إجمالي المشتريات الآجلة غير المسددة</p>
+            </div>
+        </div>
+        
+        <div class="tabs">
+            <div class="tab active" data-tab="buy">شراء البطاقات</div>
+            <div class="tab" data-tab="sell">بيع البطاقات</div>
+            <div class="tab" data-tab="payments">إدارة المدفوعات</div>
+        </div>
+        
+        <div class="tab-content active" id="buy-tab">
+            <div class="actions">
+                <div class="action-card">
+                    <h2>شراء بطاقات</h2>
+                    <div class="form-group">
+                        <label for="buy-type">نوع البطاقة</label>
+                        <select id="buy-type">
+                            <option value="100">100 ريال (سعر الشراء: 90 ريال)</option>
+                            <option value="200">200 ريال (سعر الشراء: 180 ريال)</option>
+                            <option value="500">500 ريال (سعر الشراء: 450 ريال)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="buy-quantity">الكمية</label>
+                        <input type="number" id="buy-quantity" min="1" value="1">
+                    </div>
+                    <div class="form-group">
+                        <label for="buy-supplier">المورد (اختياري)</label>
+                        <input type="text" id="buy-supplier" placeholder="اسم المورد">
+                    </div>
+                    <div class="form-group">
+                        <label>طريقة الدفع</label>
+                        <div class="payment-type">
+                            <div class="payment-option selected" data-type="cash">
+                                <i class="fas fa-money-bill-wave"></i>
+                                <div>نقدي</div>
+                            </div>
+                            <div class="payment-option" data-type="credit">
+                                <i class="fas fa-file-invoice-dollar"></i>
+                                <div>آجل</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group" id="buy-notes-container" style="display: none;">
+                        <label for="buy-notes">ملاحظات (اختياري)</label>
+                        <textarea id="buy-notes" placeholder="أي تفاصيل إضافية عن عملية الشراء الآجل"></textarea>
+                    </div>
+                    <button class="btn-buy" onclick="handleBuy()">
+                        <i class="fas fa-cart-plus"></i> تسجيل عملية الشراء
+                    </button>
+                </div>
+                
+                <div class="action-card">
+                    <h2>المخزون الحالي</h2>
+                    <div class="inventory-list">
+                        <div class="inventory-item">
+                            <span>بطاقات 100 ريال:</span>
+                            <span id="inventory-100">0</span>
+                        </div>
+                        <div class="inventory-item">
+                            <span>بطاقات 200 ريال:</span>
+                            <span id="inventory-200">0</span>
+                        </div>
+                        <div class="inventory-item">
+                            <span>بطاقات 500 ريال:</span>
+                            <span id="inventory-500">0</span>
+                        </div>
+                    </div>
+                    
+                    <div class="summary">
+                        <div class="summary-item">
+                            <div class="summary-title">إجمالي المخزون</div>
+                            <div class="summary-value" id="total-inventory">0 ريال</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="sell-tab">
+            <div class="actions">
+                <div class="action-card">
+                    <h2>بيع بطاقات</h2>
+                    <div class="form-group">
+                        <label for="sell-type">نوع البطاقة</label>
+                        <select id="sell-type">
+                            <option value="100">100 ريال (سعر البيع: 100 ريال)</option>
+                            <option value="200">200 ريال (سعر البيع: 200 ريال)</option>
+                            <option value="500">500 ريال (سعر البيع: 500 ريال)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="sell-quantity">الكمية</label>
+                        <input type="number" id="sell-quantity" min="1" value="1">
+                    </div>
+                    <div class="form-group">
+                        <label for="sell-customer">العميل (اختياري)</label>
+                        <input type="text" id="sell-customer" placeholder="اسم العميل">
+                    </div>
+                    <div class="form-group">
+                        <label>طريقة الدفع</label>
+                        <div class="payment-type">
+                            <div class="payment-option selected" data-type="cash">
+                                <i class="fas fa-money-bill-wave"></i>
+                                <div>نقدي</div>
+                            </div>
+                            <div class="payment-option" data-type="credit">
+                                <i class="fas fa-file-invoice-dollar"></i>
+                                <div>آجل</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group" id="sell-notes-container" style="display: none;">
+                        <label for="sell-notes">ملاحظات (اختياري)</label>
+                        <textarea id="sell-notes" placeholder="أي تفاصيل إضافية عن عملية البيع الآجل"></textarea>
+                    </div>
+                    <button class="btn-sell" onclick="handleSell()">
+                        <i class="fas fa-cash-register"></i> تسجيل عملية البيع
+                    </button>
+                </div>
+                
+                <div class="action-card">
+                    <h2>المستحقات والديون</h2>
+                    <div class="summary">
+                        <div class="summary-item">
+                            <div class="summary-title">المستحقات على العملاء</div>
+                            <div class="summary-value" id="pending-credits">0 ريال</div>
+                        </div>
+                        <div class="summary-item">
+                            <div class="summary-title">الديون على الشركة</div>
+                            <div class="summary-value" id="pending-debts">0 ريال</div>
+                        </div>
+                    </div>
+                    
+                    <h3 style="margin-top: 20px;">آخر العمليات الآجلة</h3>
+                    <div id="recent-credit-transactions">
+                        <p>لا توجد عمليات آجلة حديثة</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="payments-tab">
+            <div class="actions">
+                <div class="action-card">
+                    <h2>تسديد مدفوعات</h2>
+                    <div class="form-group">
+                        <label for="payment-type">نوع العملية</label>
+                        <select id="payment-type">
+                            <option value="credit">تسديد مستحقات عملاء</option>
+                            <option value="debt">تسديد ديون على الشركة</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="payment-transaction">اختر العملية</label>
+                        <select id="payment-transaction"></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="payment-amount">المبلغ المدفوع</label>
+                        <input type="number" id="payment-amount" min="1" placeholder="المبلغ المدفوع">
+                    </div>
+                    <div class="form-group">
+                        <label for="payment-date">تاريخ الدفع</label>
+                        <input type="date" id="payment-date">
+                    </div>
+                    <div class="form-group">
+                        <label for="payment-notes">ملاحظات (اختياري)</label>
+                        <textarea id="payment-notes" placeholder="أي تفاصيل إضافية عن عملية الدفع"></textarea>
+                    </div>
+                    <button class="btn-pay" onclick="handlePayment()">
+                        <i class="fas fa-money-check"></i> تسجيل الدفع
+                    </button>
+                </div>
+                
+                <div class="action-card">
+                    <h2>حالة المدفوعات</h2>
+                    <div class="summary">
+                        <div class="summary-item">
+                            <div class="summary-title">إجمالي المستحقات</div>
+                            <div class="summary-value" id="total-credits-summary">0 ريال</div>
+                        </div>
+                        <div class="summary-item">
+                            <div class="summary-title">إجمالي الديون</div>
+                            <div class="summary-value" id="total-debts-summary">0 ريال</div>
+                        </div>
+                    </div>
+                    
+                    <div class="summary" style="margin-top: 15px;">
+                        <div class="summary-item">
+                            <div class="summary-title">المستحقات المسددة</div>
+                            <div class="summary-value" id="paid-credits">0 ريال</div>
+                        </div>
+                        <div class="summary-item">
+                            <div class="summary-title">الديون المسددة</div>
+                            <div class="summary-value" id="paid-debts">0 ريال</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="transactions">
+            <div class="transaction-header">
+                <h2>سجل العمليات</h2>
+                <button class="export-btn" onclick="exportData()">
+                    <i class="fas fa-download"></i> تصدير البيانات
+                </button>
+            </div>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>التاريخ</th>
+                        <th>النوع</th>
+                        <th>الفئة</th>
+                        <th>الكمية</th>
+                        <th>القيمة</th>
+                        <th>الربح</th>
+                        <th>طريقة الدفع</th>
+                        <th>الحالة</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody id="transactions-body">
+                    <!-- سيتم ملء هذا القسم عبر JavaScript -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // البيانات الأساسية
+        const cardData = {
+            '100': { purchasePrice: 90, sellPrice: 100, profit: 10 },
+            '200': { purchasePrice: 180, sellPrice: 200, profit: 20 },
+            '500': { purchasePrice: 450, sellPrice: 500, profit: 50 }
+        };
+        
+        let transactions = [];
+        let payments = [];
+        let inventory = {
+            '100': 0,
+            '200': 0,
+            '500': 0
+        };
+        
+        let totalProfit = 0;
+        let totalSales = 0;
+        let totalPurchases = 0;
+        let totalCredits = 0;
+        let totalDebts = 0;
+        
+        // تحميل البيانات من localStorage إذا موجودة
+        function loadData() {
+            const savedData = localStorage.getItem('cardAccountingData');
+            if (savedData) {
+                const data = JSON.parse(savedData);
+                transactions = data.transactions || [];
+                payments = data.payments || [];
+                inventory = data.inventory || { '100': 0, '200': 0, '500': 0 };
+                totalProfit = data.totalProfit || 0;
+                totalSales = data.totalSales || 0;
+                totalPurchases = data.totalPurchases || 0;
+                totalCredits = data.totalCredits || 0;
+                totalDebts = data.totalDebts || 0;
+            }
+            updateUI();
+            updatePaymentTransactions();
+        }
+        
+        // حفظ البيانات إلى localStorage
+        function saveData() {
+            const data = {
+                transactions,
+                payments,
+                inventory,
+                totalProfit,
+                totalSales,
+                totalPurchases,
+                totalCredits,
+                totalDebts
+            };
+            localStorage.setItem('cardAccountingData', JSON.stringify(data));
+        }
+        
+        // تحديث واجهة المستخدم
+        function updateUI() {
+            // تحديث الإحصائيات
+            document.getElementById('total-profit').textContent = `${totalProfit.toLocaleString()} ريال`;
+            document.getElementById('total-sales').textContent = `${totalSales.toLocaleString()} ريال`;
+            document.getElementById('total-purchases').textContent = `${totalPurchases.toLocaleString()} ريال`;
+            document.getElementById('total-credits').textContent = `${totalCredits.toLocaleString()} ريال`;
+            document.getElementById('total-debts').textContent = `${totalDebts.toLocaleString()} ريال`;
+            
+            // تحديث المخزون
+            document.getElementById('inventory-100').textContent = inventory['100'];
+            document.getElementById('inventory-200').textContent = inventory['200'];
+            document.getElementById('inventory-500').textContent = inventory['500'];
+            
+            // حساب إجمالي قيمة المخزون
+            const totalInventoryValue = (inventory['100'] * cardData['100'].purchasePrice) +
+                                      (inventory['200'] * cardData['200'].purchasePrice) +
+                                      (inventory['500'] * cardData['500'].purchasePrice);
+            document.getElementById('total-inventory').textContent = `${totalInventoryValue.toLocaleString()} ريال`;
+            
+            // حساب المستحقات والديون المعلقة
+            const pendingCredits = transactions
+                .filter(t => t.type === 'بيع' && t.paymentType === 'credit' && t.status === 'pending')
+                .reduce((sum, t) => sum + t.amount, 0);
+                
+            const pendingDebts = transactions
+                .filter(t => t.type === 'شراء' && t.paymentType === 'credit' && t.status === 'pending')
+                .reduce((sum, t) => sum + t.amount, 0);
+                
+            document.getElementById('pending-credits').textContent = `${pendingCredits.toLocaleString()} ريال`;
+            document.getElementById('pending-debts').textContent = `${pendingDebts.toLocaleString()} ريال`;
+            
+            // تحديث إحصائيات المدفوعات
+            const paidCredits = payments
+                .filter(p => p.paymentType === 'credit')
+                .reduce((sum, p) => sum + p.amount, 0);
+                
+            const paidDebts = payments
+                .filter(p => p.paymentType === 'debt')
+                .reduce((sum, p) => sum + p.amount, 0);
+                
+            document.getElementById('paid-credits').textContent = `${paidCredits.toLocaleString()} ريال`;
+            document.getElementById('paid-debts').textContent = `${paidDebts.toLocaleString()} ريال`;
+            document.getElementById('total-credits-summary').textContent = `${totalCredits.toLocaleString()} ريال`;
+            document.getElementById('total-debts-summary').textContent = `${totalDebts.toLocaleString()} ريال`;
+            
+            // تحديث جدول العمليات
+            const tbody = document.getElementById('transactions-body');
+            tbody.innerHTML = '';
+            
+            transactions.slice().reverse().forEach(transaction => {
+                const row = document.createElement('tr');
+                
+                // تنسيق التاريخ
+                const date = new Date(transaction.date);
+                const formattedDate = `${date.toLocaleDateString('ar-SA')} ${date.toLocaleTimeString('ar-SA')}`;
+                
+                // تحديد لون الصف حسب نوع العملية
+                if (transaction.type === 'شراء') {
+                    row.style.backgroundColor = '#f8f9fa';
+                }
+                
+                // تحديد حالة الدفع
+                let statusText = '';
+                if (transaction.paymentType === 'cash') {
+                    statusText = '<span class="status-paid">تم الدفع</span>';
+                } else {
+                    statusText = transaction.status === 'paid' 
+                        ? '<span class="status-paid">تم السداد</span>' 
+                        : '<span class="status-pending">قيد الانتظار</span>';
+                }
+                
+                row.innerHTML = `
+                    <td>${formattedDate}</td>
+                    <td>${transaction.type}</td>
+                    <td>${transaction.cardType} ريال</td>
+                    <td>${transaction.quantity}</td>
+                    <td>${transaction.amount.toLocaleString()} ريال</td>
+                    <td>${transaction.profit ? transaction.profit.toLocaleString() + ' ريال' : '-'}</td>
+                    <td>${transaction.paymentType === 'cash' ? 'نقدي' : 'آجل'}</td>
+                    <td>${statusText}</td>
+                    <td>
+                        ${transaction.paymentType === 'credit' && transaction.status === 'pending' 
+                            ? `<button class="action-btn" onclick="showPaymentModal('${transaction.id}')">تسديد</button>` 
+                            : '-'}
+                    </td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+            
+            // تحديث آخر العمليات الآجلة
+            updateRecentCreditTransactions();
+        }
+        
+        // تحديث قائمة العمليات للدفع
+        function updatePaymentTransactions() {
+            const paymentType = document.getElementById('payment-type').value;
+            const transactionSelect = document.getElementById('payment-transaction');
+            
+            transactionSelect.innerHTML = '';
+            
+            const pendingTransactions = transactions.filter(t => 
+                t.paymentType === 'credit' && 
+                t.status === 'pending' &&
+                (paymentType === 'credit' ? t.type === 'بيع' : t.type === 'شراء')
+            );
+            
+            if (pendingTransactions.length === 0) {
+                const option = document.createElement('option');
+                option.value = '';
+                option.textContent = 'لا توجد عمليات pending';
+                transactionSelect.appendChild(option);
+            } else {
+                pendingTransactions.forEach(transaction => {
+                    const option = document.createElement('option');
+                    option.value = transaction.id;
+                    const typeText = transaction.type === 'بيع' ? 'بيع' : 'شراء';
+                    option.textContent = `${typeText} - ${transaction.cardType} ريال - ${transaction.amount.toLocaleString()} ريال`;
+                    transactionSelect.appendChild(option);
+                });
+            }
+            
+            // تحديث حقل المبلغ تلقائياً عند اختيار عملية
+            transactionSelect.addEventListener('change', function() {
+                const selectedId = this.value;
+                if (selectedId) {
+                    const transaction = transactions.find(t => t.id === selectedId);
+                    if (transaction) {
+                        const remainingAmount = transaction.amount - getPaidAmount(transaction.id);
+                        document.getElementById('payment-amount').value = remainingAmount;
+                        document.getElementById('payment-amount').max = remainingAmount;
+                    }
+                }
+            });
+        }
+        
+        // الحصول على المبلغ المدفوع بالفعل لعملية ما
+        function getPaidAmount(transactionId) {
+            return payments
+                .filter(p => p.transactionId === transactionId)
+                .reduce((sum, p) => sum + p.amount, 0);
+        }
+        
+        // تحديث آخر العمليات الآجلة
+        function updateRecentCreditTransactions() {
+            const recentContainer = document.getElementById('recent-credit-transactions');
+            const creditTransactions = transactions
+                .filter(t => t.paymentType === 'credit')
+                .slice(-5)
+                .reverse();
+            
+            if (creditTransactions.length === 0) {
+                recentContainer.innerHTML = '<p>لا توجد عمليات آجلة حديثة</p>';
+                return;
+            }
+            
+            let html = '';
+            creditTransactions.forEach(transaction => {
+                const date = new Date(transaction.date);
+                const formattedDate = `${date.toLocaleDateString('ar-SA')}`;
+                const typeText = transaction.type === 'بيع' ? 'بيع' : 'شراء';
+                const statusText = transaction.status === 'paid' ? 'مسددة' : 'قيد الانتظار';
+                
+                html += `
+                    <div style="padding: 10px; border-bottom: 1px solid #eee;">
+                        <div><strong>${typeText} بطاقات ${transaction.cardType} ريال</strong></div>
+                        <div>الكمية: ${transaction.quantity} - القيمة: ${transaction.amount.toLocaleString()} ريال</div>
+                        <div>التاريخ: ${formattedDate} - الحالة: ${statusText}</div>
+                    </div>
+                `;
+            });
+            
+            recentContainer.innerHTML = html;
+        }
+        
+        // معالجة عملية الشراء
+        function handleBuy() {
+            const cardType = document.getElementById('buy-type').value;
+            const quantity = parseInt(document.getElementById('buy-quantity').value);
+            const supplier = document.getElementById('buy-supplier').value || 'غير محدد';
+            const paymentType = document.querySelector('.payment-option.selected').dataset.type;
+            const notes = document.getElementById('buy-notes').value || '';
+            
+            if (isNaN(quantity) || quantity <= 0) {
+                alert('يرجى إدخال كمية صحيحة');
+                return;
+            }
+            
+            const purchasePrice = cardData[cardType].purchasePrice;
+            const totalAmount = purchasePrice * quantity;
+            
+            // تحديث المخزون
+            inventory[cardType] += quantity;
+            
+            // تحديث الإحصائيات
+            totalPurchases += totalAmount;
+            
+            if (paymentType === 'credit') {
+                totalDebts += totalAmount;
+            }
+            
+            // إضافة العملية إلى السجل
+            const transaction = {
+                id: generateId(),
+                date: new Date().toISOString(),
+                type: 'شراء',
+                cardType,
+                quantity,
+                amount: totalAmount,
+                profit: null,
+                paymentType,
+                status: paymentType === 'cash' ? 'paid' : 'pending',
+                counterparty: supplier,
+                notes: paymentType === 'credit' ? notes : ''
+            };
+            
+            transactions.push(transaction);
+            
+            // حفظ البيانات وتحديث الواجهة
+            saveData();
+            updateUI();
+            
+            alert(`تم تسجيل عملية الشراء بنجاح: ${quantity} بطاقة بقيمة ${cardType} ريال بإجمالي ${totalAmount} ريال (${paymentType === 'cash' ? 'نقدي' : 'آجل'})`);
+        }
+        
+        // معالجة عملية البيع
+        function handleSell() {
+            const cardType = document.getElementById('sell-type').value;
+            const quantity = parseInt(document.getElementById('sell-quantity').value);
+            const customer = document.getElementById('sell-customer').value || 'غير محدد';
+            const paymentType = document.querySelector('.payment-option.selected').dataset.type;
+            const notes = document.getElementById('sell-notes').value || '';
+            
+            if (isNaN(quantity) || quantity <= 0) {
+                alert('يرجى إدخال كمية صحيحة');
+                return;
+            }
+            
+            // التحقق من توفر الكمية في المخزون
+            if (inventory[cardType] < quantity) {
+                alert(`لا يوجد مخزون كافي. المتوفر: ${inventory[cardType]} بطاقة`);
+                return;
+            }
+            
+            const sellPrice = cardData[cardType].sellPrice;
+            const purchasePrice = cardData[cardType].purchasePrice;
+            const totalAmount = sellPrice * quantity;
+            const profitPerCard = sellPrice - purchasePrice;
+            const totalProfitFromSale = profitPerCard * quantity;
+            
+            // تحديث المخزون
+            inventory[cardType] -= quantity;
+            
+            // تحديث الإحصائيات
+            totalSales += totalAmount;
+            totalProfit += totalProfitFromSale;
+            
+            if (paymentType === 'credit') {
+                totalCredits += totalAmount;
+            }
+            
+            // إضافة العملية إلى السجل
+            const transaction = {
+                id: generateId(),
+                date: new Date().toISOString(),
+                type: 'بيع',
+                cardType,
+                quantity,
+                amount: totalAmount,
+                profit: totalProfitFromSale,
+                paymentType,
+                status: paymentType === 'cash' ? 'paid' : 'pending',
+                counterparty: customer,
+                notes: paymentType === 'credit' ? notes : ''
+            };
+            
+            transactions.push(transaction);
+            
+            // حفظ البيانات وتحديث الواجهة
+            saveData();
+            updateUI();
+            
+            alert(`تم تسجيل عملية البيع بنجاح: ${quantity} بطاقة بقيمة ${cardType} ريال بإجمالي ${totalAmount} ريال والربح ${totalProfitFromSale} ريال (${paymentType === 'cash' ? 'نقدي' : 'آجل'})`);
+        }
+        
+        // معالجة عملية الدفع
+        function handlePayment() {
+            const paymentType = document.getElementById('payment-type').value;
+            const transactionId = document.getElementById('payment-transaction').value;
+            const amount = parseFloat(document.getElementById('payment-amount').value);
+            const date = document.getElementById('payment-date').value || new Date().toISOString().split('T')[0];
+            const notes = document.getElementById('payment-notes').value || '';
+            
+            if (!transactionId) {
+                alert('يرجى اختيار عملية لسدادها');
+                return;
+            }
+            
+            if (isNaN(amount) || amount <= 0) {
+                alert('يرجى إدخال مبلغ صحيح');
+                return;
+            }
+            
+            const transaction = transactions.find(t => t.id === transactionId);
+            if (!transaction) {
+                alert('العملية المحددة غير موجودة');
+                return;
+            }
+            
+            const paidAmount = getPaidAmount(transactionId);
+            const remainingAmount = transaction.amount - paidAmount;
+            
+            if (amount > remainingAmount) {
+                alert(`المبلغ المدخل أكبر من المبلغ المستحق. المتبقي: ${remainingAmount.toLocaleString()} ريال`);
+                return;
+            }
+            
+            // تسجيل الدفع
+            const payment = {
+                id: generateId(),
+                date: new Date(date).toISOString(),
+                transactionId,
+                paymentType,
+                amount,
+                notes
+            };
+            
+            payments.push(payment);
+            
+            // تحديث حالة المعاملة إذا تم سدادها بالكامل
+            if (amount === remainingAmount) {
+                transaction.status = 'paid';
+                
+                // تحديث الإحصائيات
+                if (transaction.type === 'بيع') {
+                    totalCredits -= transaction.amount;
+                } else {
+                    totalDebts -= transaction.amount;
+                }
+            }
+            
+            // حفظ البيانات وتحديث الواجهة
+            saveData();
+            updateUI();
+            updatePaymentTransactions();
+            
+            alert(`تم تسجيل الدفع بنجاح: ${amount.toLocaleString()} ريال`);
+            
+            // مسح الحقول
+            document.getElementById('payment-amount').value = '';
+            document.getElementById('payment-date').value = '';
+            document.getElementById('payment-notes').value = '';
+        }
+        
+        // توليد معرف فريد
+        function generateId() {
+            return Date.now().toString(36) + Math.random().toString(36).substr(2);
+        }
+        
+        // تصدير البيانات
+        function exportData() {
+            const dataStr = JSON.stringify({
+                transactions,
+                payments,
+                inventory,
+                totalProfit,
+                totalSales,
+                totalPurchases,
+                totalCredits,
+                totalDebts
+            }, null, 2);
+            
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `card_accounting_data_${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            
+            URL.revokeObjectURL(url);
+        }
+        
+        // تهيئة التطبيق عند التحميل
+        window.onload = function() {
+            loadData();
+            
+            // إعداد tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    // إزالة النشاط من جميع tabs
+                    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                    
+                    // إضافة النشاط إلى tab المحدد
+                    this.classList.add('active');
+                    document.getElementById(`${this.dataset.tab}-tab`).classList.add('active');
+                    
+                    // إذا كان tab المدفوعات، قم بتحديث قائمة العمليات
+                    if (this.dataset.tab === 'payments') {
+                        updatePaymentTransactions();
+                    }
+                });
+            });
+            
+            // إعداد خيارات الدفع
+            document.querySelectorAll('.payment-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    // إزالة التحديد من جميع الخيارات
+                    this.parentNode.querySelectorAll('.payment-option').forEach(o => o.classList.remove('selected'));
+                    
+                    // تحديد الخيار الحالي
+                    this.classList.add('selected');
+                    
+                    // إظهار أو إخفاء حقل الملاحظات بناءً على نوع الدفع
+                    const isCredit = this.dataset.type === 'credit';
+                    const notesContainer = this.closest('.action-card').querySelector('[id$="notes-container"]');
+                    if (notesContainer) {
+                        notesContainer.style.display = isCredit ? 'block' : 'none';
+                    }
+                });
+            });
+            
+            // تعيين تاريخ اليوم كتاريخ افتراضي للدفع
+            document.getElementById('payment-date').valueAsDate = new Date();
+        };
+    </script>
+</body>
+</html>
